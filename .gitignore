@@ -1,0 +1,19 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts & sensitive assets
+benjix.jpg
+benjix_b64.txt
+*.log
+
+# Dependencies (if tooling is added later)
+node_modules/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Claude Code
+.claude/
