@@ -40,4 +40,4 @@ $injected = $html -replace 'src="" data-inject="benjix"', "src=`"$b64`""
 [System.IO.File]::WriteAllText($out, $injected, [System.Text.UTF8Encoding]::new($false))
 
 $kb = [math]::Round((Get-Item $out).Length / 1KB)
-Write-Host "Done → fusion2026.deploy.html ($kb KB) — upload this to Netlify."
+Write-Host "Done -> fusion2026.deploy.html ($kb KB) - upload this to Netlify."

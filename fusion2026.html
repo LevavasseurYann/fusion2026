@@ -178,8 +178,8 @@ a.card:hover .link-hint{opacity:1}
   filter:hue-rotate(0deg);transform:translate(-6px,0);opacity:.3;}
 .clown-img-b{position:absolute;inset:0;width:100%;z-index:3;mix-blend-mode:screen;
   filter:hue-rotate(180deg);transform:translate(6px,0);opacity:.3;}
-.clown-nose{position:absolute;top:41%;left:43%;width:clamp(18px,3.5%,28px);
-  aspect-ratio:1;background:red;border-radius:50%;z-index:4;
+.clown-nose{position:absolute;top:39%;left:30%;width:clamp(18px,3.5%,28px);
+  aspect-ratio:1;background:red;border-radius:50%;z-index:4;cursor:pointer;
   animation:nosepulse 1s ease-in-out infinite;}
 @keyframes nosepulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3);box-shadow:0 0 10px red}}
 .clown-wig{position:absolute;top:0;left:0;right:0;height:28%;z-index:4;
@@ -314,6 +314,7 @@ document.getElementById('tf').addEventListener('click', e => {
     aT = new Set(['Clown']); aM = new Set(); q = '';
     document.getElementById('q').value = '';
     bp(); renderClownOnly(); setFilters(filtersOpen);
+    launchCircus();
     return;
   }
   aT.delete('Clown');
@@ -358,8 +359,34 @@ function renderCard(a, i) {
   </a>`;
 }
 
-function showClown() {
-  document.getElementById('clown-modal').classList.add('open');
+function playClownHonk() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const t = ctx.currentTime;
+    // Two rubber bicycle horn squeaks
+    [0, 0.22].forEach(off => {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.connect(g); g.connect(ctx.destination);
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(330, t + off);
+      osc.frequency.exponentialRampToValueAtTime(210, t + off + 0.12);
+      g.gain.setValueAtTime(0.1, t + off);
+      g.gain.exponentialRampToValueAtTime(0.001, t + off + 0.18);
+      osc.start(t + off); osc.stop(t + off + 0.2);
+    });
+    // Slide whistle descent
+    const sw = ctx.createOscillator(), gw = ctx.createGain();
+    sw.connect(gw); gw.connect(ctx.destination);
+    sw.type = 'sine';
+    sw.frequency.setValueAtTime(1050, t + 0.5);
+    sw.frequency.exponentialRampToValueAtTime(160, t + 1.15);
+    gw.gain.setValueAtTime(0.22, t + 0.5);
+    gw.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
+    sw.start(t + 0.5); sw.stop(t + 1.25);
+  } catch(e) {}
+}
+
+function launchCircus() {
   const colors = ['#ff6ee7','#a78bfa','#fbbf24','#34d399','#60a5fa','#f87171'];
   const emojis = ['🎪','🎠','🎡','🤹','🎺','🎶','✨','🌈','🎭','🎨'];
   for (let i=0;i<50;i++) {
@@ -382,6 +409,11 @@ function showClown() {
   h.textContent='HONK HONK 🤡';
   document.getElementById('clown-modal').appendChild(h);
   setTimeout(()=>{if(h.parentNode)h.remove();},2100);
+}
+
+function showClown() {
+  document.getElementById('clown-modal').classList.add('open');
+  playClownHonk();
 }
 
 function renderClownOnly() {
@@ -545,6 +577,15 @@ setFilters(filtersOpen);
 document.getElementById('clown-modal').addEventListener('click', e => {
   if (!e.target.closest('.clown-wrap') && !e.target.closest('.clown-caption'))
     document.getElementById('clown-modal').classList.remove('open');
+});
+document.querySelector('.clown-nose').addEventListener('click', e => {
+  e.stopPropagation();
+  playClownHonk();
+  const h = document.createElement('div');
+  h.className = 'honk';
+  h.textContent = 'HONK HONK 🤡';
+  document.getElementById('clown-modal').appendChild(h);
+  setTimeout(() => { if (h.parentNode) h.remove(); }, 2100);
 });
 
 bp(); r(); updateBadge();
