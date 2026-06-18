@@ -2,9 +2,13 @@
 .DS_Store
 Thumbs.db
 
-# Build artifacts & sensitive assets
+# Sensitive assets — never commit
 benjix.jpg
 benjix_b64.txt
+
+# Build output — generated locally by build.ps1
+fusion2026.deploy.html
+
 *.log
 
 # Dependencies (if tooling is added later)
